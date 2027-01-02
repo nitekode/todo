@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <h1>Todo</h1>
+
+    <form id="add-task-form" class="add-task" autocomplete="off">
+      <label for="new-task-text" class="visually-hidden">New Task</label>
+      <input id="new-task-text" type="text" placeholder="What needs doing?" autofocus>
+      <button type="submit">Add</button>
+    </form>
+
+    <ul id="task-list" class="task-list" aria-label="Task List"></ul>
+  </main>
+</body>
+</html>
