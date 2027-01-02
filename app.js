@@ -113,9 +113,17 @@ function labelTask(item, task) {
 //
 // Finishing puts the text back in place instead of re-rendering, so a click
 // that caused the blur, such as on this Task's Delete button or on another
-// Task, still lands on the element it was aimed at.
+// Task, still lands on the element it was aimed at. A blur from a press
+// saves at once but leaves the box until the press is released, as the
+// text can wrap onto more lines than the box and would move the controls
+// below the pointer before the click.
 function startEditing(task, item) {
   const text = item.querySelector(".task-text");
+  if (!text) {
+    // Pressing Edit while editing blurred the box, which saved the text:
+    // the box is only waiting for the press to be released.
+    return;
+  }
   const input = document.createElement("input");
   input.type = "text";
   input.className = "task-text-input";
@@ -132,7 +140,7 @@ function startEditing(task, item) {
       text.textContent = task.text;
       labelTask(item, task);
     }
-    input.replaceWith(text);
+    whenPointerReleased(() => input.replaceWith(text));
     if (keepFocus) {
       item.querySelector(".task-edit").focus();
     }
@@ -157,6 +165,38 @@ function startEditing(task, item) {
   text.replaceWith(input);
   input.focus();
   input.select();
+}
+
+// Whether a mouse button, finger or pen is pressed on the page, and what to
+// do once it is released and its click has been handled.
+let pointerIsDown = false;
+const afterPointerRelease = [];
+
+// Runs the callback at once, or, while a press is going on, after its click.
+function whenPointerReleased(callback) {
+  if (pointerIsDown) {
+    afterPointerRelease.push(callback);
+  } else {
+    callback();
+  }
+}
+
+// Listening in the capture phase sees the press before the blur it causes.
+document.addEventListener("pointerdown", () => {
+  pointerIsDown = true;
+}, true);
+
+for (const type of ["pointerup", "pointercancel"]) {
+  document.addEventListener(type, () => {
+    pointerIsDown = false;
+    // The click is dispatched right after pointerup, in the same task, so a
+    // timeout runs once it has been handled.
+    setTimeout(() => {
+      for (const callback of afterPointerRelease.splice(0)) {
+        callback();
+      }
+    });
+  }, true);
 }
 
 // Re-rendering replaces the Task's elements, so this puts the keyboard
