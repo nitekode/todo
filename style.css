@@ -109,6 +109,20 @@ button:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.task-text-input {
+  flex: 1;
+  min-width: 0;
+  margin: -0.25rem 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
 .task-checkbox {
   flex: none;
   width: 1.125rem;
@@ -132,10 +146,24 @@ button:focus-visible {
   display: none;
 }
 
+.task-edit,
 .task-delete {
   padding: 0.25rem 0.75rem;
   border-color: var(--border);
   background: var(--surface);
+}
+
+.task-edit {
+  color: var(--accent);
+}
+
+.task-edit:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.task-delete {
   color: var(--danger);
 }
 
